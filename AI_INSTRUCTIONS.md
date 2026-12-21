@@ -1,6 +1,6 @@
 # AI_INSTRUCTIONS.md
 
-Rules for every AI coding agent and every team member using one on this repository.
+Rules for every AI coding tool or agent used on this repository (whichever product a member chooses), and for every team member who uses one.
 Agents should read this file and `PLAN.md` before doing any work.
 
 > **Principle:** AI assists implementation. Design decisions, protocol semantics and acceptance criteria are human-authored and human-verified.
@@ -31,6 +31,7 @@ Agents should read this file and `PLAN.md` before doing any work.
 - Delete or weaken tests to make them pass.
 - Invent APIs, library functions or CLI flags. If unsure, say so.
 - Add telemetry, analytics or network calls that are not part of the task.
+- Be used before the member has listed it in the tool register in `AI_USAGE.md`.
 
 ## 4. Data and secrets rules
 

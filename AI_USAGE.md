@@ -9,12 +9,20 @@ Rules are in [`AI_INSTRUCTIONS.md`](./AI_INSTRUCTIONS.md).
 
 | Item | Decision |
 |---|---|
-| Tool(s) | User prefered |
+| Tool(s) | Members may use the AI coding tool of their choice. Every tool is entered in the tool register below before first use, and its name and model or version are recorded in each log entry. |
 | Allowed uses | Boilerplate, test drafting, refactors, explaining code, CI config drafts, docs proofreading. |
 | Human-only work | Architecture, protocol design, data model, security decisions, acceptance criteria, PR explanations, UML and design justification. |
 | Data policy | No secrets, no real personal data in prompts. Synthetic data only. |
 | Verification policy | Every accepted AI output is tested, peer-reviewed and logged. Evidence is attached to the PR and re-run in CI. |
-| Known tool limits | No scripted or CI mode. Prompt data may be retained or used by the provider, so share minimal context. |
+| Known tool limits | Recorded per tool in the tool register (for example: no scripted or CI mode, provider data-retention or training terms). |
+
+### Tool register
+
+| Tool | Member(s) | Plan / tier | Data-retention and training terms checked? | Known limits |
+|---|---|---|---|---|
+| (name) | (names) | (free / paid) | (yes / no, date) | (notes) |
+
+Add a row before using a new tool. If a tool's terms allow prompts to be retained or used for training or advertising, share only the minimum code needed and never any secret or real personal data.
 
 ## 2. How to log an entry
 
@@ -27,7 +35,7 @@ Add one row per meaningful AI interaction. A task that took several prompts is o
 | Member | Who used the agent |
 | Work package | OpenProject ID, e.g. `OP-123` |
 | Task | What you asked for, in one line |
-| Tool / model | e.g. Agent plus the model shown at the time |
+| Tool / model | Tool name plus the model or version shown at the time |
 | Generated | What the agent produced (files, functions, tests) |
 | Human changes | What you corrected, rejected or rewrote, and why |
 | Verified by | Person who checked it (a different person for risky areas) |
