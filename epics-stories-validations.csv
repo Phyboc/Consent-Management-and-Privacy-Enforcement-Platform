@@ -1,272 +1,282 @@
-Epic ID,Epic,Item ID,Type,Title,"Description (user story, rule or constraint)",Acceptance criteria / validation,Tasks (role),Story points,Priority (MoSCoW),Phase,Maps to backlog ID
-EP-A,"Organization, Application and Notice Management",A-US01,User Story,Register organization,"As an Org Privacy Admin, I want to register my organization, so that my applications can use the platform.","- Valid name and admin email create an organization with a unique ID and an admin account
-- Duplicate name or email is rejected with HTTP 409","- [BE] Organization and admin tables and migration
+Epic ID,Epic,Item ID,Type,Rank,Title,"Description (user story, rule or constraint)",Acceptance criteria / validation,Tasks (role),Story points,Priority (MoSCoW),Sprint,Depends on,Why this rank,Journey step
+EP-A,"Organization, Application and Notice Management",A-US01,User Story,1,Register organization,"As an Org Privacy Admin, I want to register my organization on the platform, so that my applications can start using consent management.","- A valid organization name and admin email create the organization with a unique ID and an admin account
+- A duplicate name or email is rejected with HTTP 409","- [BE] Organization and admin tables and migration
 - [BE] POST /orgs endpoint with validation
 - [FE] Organization registration form
-- [QA] Tests for success and duplicate cases",3,Must,Phase 1,US-01
-EP-A,"Organization, Application and Notice Management",A-US02,User Story,Register application and receive credentials,"As an Org Privacy Admin, I want to register an application and receive client credentials, so that the application can call the platform securely.","- Client ID and secret are generated; the secret is displayed once
-- Secret is stored only as a hash
-- API call without valid credentials returns 401","- [BE] Application table and credential generation with hashing
+- [QA] Tests for success and duplicate cases",3,Must,Sprint 1,,Critical path: nothing else can be configured or tested without an organization,1. Register and configure
+EP-A,"Organization, Application and Notice Management",A-US02,User Story,2,Register application and receive credentials,"As an Org Privacy Admin, I want to register an application and receive its credentials, so that my application can securely ask the platform about consent.","- Client ID and secret are generated and the secret is shown only once
+- The secret is stored only as a hash
+- An API call without valid credentials returns 401","- [BE] Application table and credential generation with hashing
 - [BE] Client authentication on API calls
 - [FE] Application registration screen with one-time secret display
 - [DO] Secret handling in environment configuration
-- [QA] Tests for credential issue and 401 cases",5,Must,Phase 1,US-02
-EP-A,"Organization, Application and Notice Management",A-US03,User Story,Define data scopes and purposes,"As an Org Privacy Admin, I want to define data scopes and purposes and link each purpose to scopes, so that consent is always purpose-specific.","- A scope has a name and description and is unique within the application
+- [QA] Tests for credential issue and 401 cases",5,Must,Sprint 1,A-US01,Critical path: every verification call needs application credentials,1. Register and configure
+EP-A,"Organization, Application and Notice Management",A-US03,User Story,4,Define data scopes and purposes,"As an Org Privacy Admin, I want to define the kinds of data my application uses and the purposes, and link each purpose to the data it covers, so that individuals can agree to one purpose without agreeing to everything.","- A scope has a name and description and is unique within the application
 - A purpose links to at least one scope
 - A purpose cannot link to a scope of another application or organization","- [BE] Scope and purpose tables and endpoints
 - [BE] Linking and ownership validation
 - [FE] Purpose and scope management screens
-- [QA] Tests for linking rules",5,Must,Phase 1,"US-05, US-06"
-EP-A,"Organization, Application and Notice Management",A-US04,User Story,Create privacy notice version 1,"As an Org Privacy Admin, I want to create version 1 of a privacy notice for chosen purposes and scopes, so that individuals see exactly what they consent to.","- A notice has a version number, text, linked purposes and linked scopes
+- [QA] Tests for linking rules",5,Must,Sprint 1,A-US02,Critical path: notices and consent are built on purposes,1. Register and configure
+EP-A,"Organization, Application and Notice Management",A-US04,User Story,7,Publish privacy notice version 1,"As an Org Privacy Admin, I want to publish a privacy notice that lists the purposes and data it covers, so that individuals can see exactly what they are agreeing to.","- A notice has a version number, text, linked purposes and linked scopes
 - A published version cannot be edited","- [BE] Notice, notice_purposes and notice_scopes tables
 - [BE] Create and publish endpoints
 - [FE] Notice editor
-- [QA] Tests for immutability after publish",5,Must,Phase 1,US-09
-EP-A,"Organization, Application and Notice Management",A-US05,User Story,Add second-language translation,"As an Org Privacy Admin, I want to add a translation of a notice in a second language, so that individuals can read it in their own language.","- A translation is retrievable by language code
+- [QA] Tests for immutability after publish",5,Must,Sprint 1,A-US03,Critical path: a consent record must point to the notice the person saw,2. Publish the notice
+EP-A,"Organization, Application and Notice Management",A-US05,User Story,20,Add a second-language translation,"As an Org Privacy Admin, I want to provide the notice in a second language, so that individuals can read it in the language they understand best.","- A translation is retrievable by language code
 - A notice cannot be published unless both languages exist","- [BE] notice_translations table and endpoint
-- [FE] Translation editing UI
-- [FE] Language selection in notice display
-- [QA] Tests for the two-language rule",3,Must,Phase 1,US-10
-EP-A,"Organization, Application and Notice Management",A-US06,User Story,Publish a new notice version,"As an Org Privacy Admin, I want to publish a new version of a notice, so that changes in processing are communicated.","- A revision receives the next version number
+- [FE] Translation editing screen
+- [FE] Language choice in notice display
+- [QA] Tests for the two-language rule",3,Must,Sprint 2,A-US04,Required by the problem statement; interface text is kept in language files from the start so adding the language later needs no rework,2. Publish the notice
+EP-A,"Organization, Application and Notice Management",A-US06,User Story,22,Publish an updated notice version,"As an Org Privacy Admin, I want to publish an updated version of a notice while keeping earlier versions, so that people can see what changed and what they originally agreed to.","- The revision receives the next version number
 - Earlier versions remain accessible
 - Existing consent records keep the version they were given under","- [BE] Versioning logic and endpoint
 - [FE] Version list and compare view
-- [QA] Tests that old records keep their version",3,Must,Phase 2,US-12
-EP-A,"Organization, Application and Notice Management",A-US07,User Story,Detect material change and require renewed consent,"As an Org Privacy Admin, I want to have the platform detect material changes in a new notice version, so that individuals are asked to consent again when processing expands.","- A version that adds a purpose or scope marks affected consents SUPERSEDED for the added processing
+- [QA] Tests that old records keep their version",3,Must,Sprint 2,A-US04,Versioning is a core requirement and must exist before material-change handling,2. Publish the notice
+EP-A,"Organization, Application and Notice Management",A-US07,User Story,23,Detect material changes and require renewed consent,"As an Org Privacy Admin, I want to have the platform tell me when a notice change expands what data is used, so that people are asked again before the new use starts.","- A version that adds a purpose or scope marks affected consents SUPERSEDED for the added processing
 - Verification returns deny SUPERSEDED until consent is renewed
-- A wording-only change leaves consent valid","- [BE] Diff of purposes and scopes between versions
+- A wording-only change leaves consent valid","- [BE] Compare purposes and scopes between versions
 - [BE] SUPERSEDED state and transition
-- [FE] Admin warning that a change is material
-- [QA] Tests for material and non-material changes",5,Must,Phase 2,US-13
-EP-A,"Organization, Application and Notice Management",A-US08,User Story,Manage application credentials,"As an Org Privacy Admin, I want to rotate or revoke credentials and deactivate an application, so that a compromised or retired application can no longer use the platform.","- After rotation the old secret returns 401 and the new secret is shown once
+- [FE] Warning that a change is material
+- [QA] Tests for material and non-material changes",5,Must,Sprint 2,"A-US06, C-US03","Required by the problem statement and risky if wrong, so built right after versioning",2. Publish the notice
+EP-A,"Organization, Application and Notice Management",A-US08,User Story,41,Manage application credentials,"As an Org Privacy Admin, I want to rotate or revoke an application's credentials and deactivate the application, so that a leaked or retired application can no longer use the platform.","- After rotation the old secret returns 401 and the new secret is shown once
 - A deactivated application receives 403 on verification
-- Records of a deactivated application are retained","- [BE] Rotation and deactivation endpoints
+- Records of a deactivated application are kept","- [BE] Rotation and deactivation endpoints
 - [FE] Credential management screen
-- [QA] Tests for 401 and 403 behaviour",5,Should,Phase 2,"US-03, US-04"
-EP-A,"Organization, Application and Notice Management",A-V01,Validation,Duplicate detection,"Validate that duplicate organization names, admin emails and application names within an organization are rejected.","- API returns 409 with a clear message
-- No partial record is created","- [QA] Write negative tests for each duplicate case
-- [BE] Add unique constraints in the schema",,Must,Phase 1,
-EP-A,"Organization, Application and Notice Management",A-V02,Validation,Purpose and scope linking rules,"Validate that a purpose with no scope, or with a scope from another application, cannot be saved.","- API returns 422 for no scope
-- API returns 403 or 422 for a foreign scope","- [QA] Negative tests for both cases
-- [BE] Validation in the service layer",,Must,Phase 1,
-EP-A,"Organization, Application and Notice Management",A-V03,Validation,Notice publication rules,"Validate that a notice without both languages, or without a linked purpose, cannot be published, and that a published version cannot be modified.","- Publish is rejected with a clear error in each case
-- Edit of a published version returns an error and changes nothing","- [QA] Tests for the three rules
-- [BE] Immutability enforced in the data layer",,Must,Phase 1,
-EP-A,"Organization, Application and Notice Management",A-C01,Constraint,Notices in at least two languages and plain language,Constraint from the problem statement: each privacy notice version is supported in at least two languages and uses plain language.,"- Every published version has two translations
-- Readability reviewed by a team member who did not write it","- [FE] Language field on every notice
-- [FS] Plain-language review checklist",,Must,Phase 1,
-EP-A,"Organization, Application and Notice Management",A-C02,Constraint,Consent bound to the notice version presented,"Constraint: each consent record is associated with the notice version that was shown, and expanded processing requires renewed consent.","- A consent record stores the notice version ID
-- Material change triggers re-consent (A-US07)","- [BE] notice_version foreign key on consent records
-- [QA] Test that the record shows the version presented",,Must,Phase 1,
-EP-A,"Organization, Application and Notice Management",A-C03,Constraint,Credentials protected,Constraint: application integration credentials are protected and never exposed after creation.,"- Secret shown once
-- Secret stored only as a hash
+- [QA] Tests for 401 and 403 behaviour",5,Should,Sprint 2,A-US02,Security hygiene; nothing else depends on it,1. Register and configure
+EP-A,"Organization, Application and Notice Management",A-V01,Validation,,Duplicate detection,"Validate that duplicate organization names, admin emails and application names within an organization are rejected.","- API returns 409 with a clear message
+- No partial record is created","- [QA] Negative tests for each duplicate case
+- [BE] Unique constraints in the schema",,Must,Sprint 1,,,
+EP-A,"Organization, Application and Notice Management",A-V02,Validation,,Purpose and scope linking rules,"Validate that a purpose with no scope, or with a scope from another application, cannot be saved.","- API returns 422 when no scope is linked
+- API returns 403 or 422 for a scope from another application","- [QA] Negative tests for both cases
+- [BE] Validation in the service layer",,Must,Sprint 1,,,
+EP-A,"Organization, Application and Notice Management",A-V03,Validation,,Notice publication rules,"Validate that a notice without both languages or without a linked purpose cannot be published, and that a published version cannot be modified.","- Publishing is rejected with a clear error in each case
+- Editing a published version returns an error and changes nothing","- [QA] Tests for the three rules
+- [BE] Immutability enforced in the data layer",,Must,Sprint 2,,,
+EP-A,"Organization, Application and Notice Management",A-C01,Constraint,,Notices in two languages and plain language,Constraint from the problem statement: every notice version is available in at least two languages and written in plain language.,"- Every published version has two translations
+- A team member who did not write the notice checks it against a plain-language checklist","- [FE] Language field on every notice
+- [FS] Plain-language checklist",,Must,Sprint 2,,,
+EP-A,"Organization, Application and Notice Management",A-C02,Constraint,,Consent bound to the notice version shown,"Constraint: each consent record is associated with the notice version presented, and expanded processing requires renewed consent.","- A consent record stores the notice version ID
+- A material change triggers renewed consent (A-US07)","- [BE] Notice version reference on consent records
+- [QA] Test that the record shows the version presented",,Must,Sprint 1,,,
+EP-A,"Organization, Application and Notice Management",A-C03,Constraint,,Credentials protected,Constraint: application integration credentials are protected and never shown again after creation.,"- The secret is shown once and stored only as a hash
 - No secret appears in logs or the repository","- [DO] Secret scanning in CI
-- [BE] Redact credentials in logs",,Must,Phase 1,
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US01,User Story,Sign in with a pseudonymous account,"As an Individual, I want to sign in with a pseudonymous account, so that the platform does not hold more identity data than necessary.","- Only a minimal login identifier is collected (no name, phone or address)
+- [BE] Redact credentials in logs",,Must,Sprint 1,,,
+EP-B,Individual Consent Experience,B-US01,User Story,9,Sign in with a pseudonymous account,"As an Individual, I want to sign in with a pseudonymous account, so that I can manage my consent without handing over more personal details than necessary.","- Only a minimal login identifier is collected (no name, phone or address)
 - Sessions expire after a documented idle period","- [BE] User table and authentication using an established library
 - [FE] Sign-in and sign-up screens
-- [QA] Tests for session expiry",3,Must,Phase 1,US-15
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US02,User Story,Grant consent on the hosted consent page,"As an Individual, I want to grant consent for specific purposes on a hosted consent page, so that only the processing I choose is authorized.","- Notice is shown in my chosen language
+- [QA] Tests for session expiry",3,Must,Sprint 1,A-US01,"Critical path: consent must belong to someone, and privacy by design limits what we hold",3. Request and give consent
+EP-B,Individual Consent Experience,B-US02,User Story,10,Choose purposes on the consent page,"As an Individual, I want to choose which purposes I agree to on a consent page, one by one, so that I only authorize the uses I am comfortable with.","- The notice is shown in my chosen language
 - Each purpose is a separate option and none is pre-selected
 - Granting analytics creates a record for analytics only
-- Record stores the notice version I saw","- [BE] Grant endpoint and consent state transition
-- [BE] Ledger append on grant
+- The record stores the notice version I saw","- [BE] Grant endpoint and consent state change
+- [BE] Ledger entry on grant
 - [FE] Hosted consent page
-- [FE] Purpose options with plain-language descriptions
-- [QA] Tests including the analytics-only case",5,Must,Phase 1,US-16
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US03,User Story,Decline consent,"As an Individual, I want to decline consent explicitly, so that my refusal is recorded and respected.","- A DECLINED record with the notice version is stored
-- Verification returns deny NO_CONSENT for that purpose","- [BE] Decline endpoint and state
-- [FE] Decline control on the consent page
-- [QA] Tests for deny after decline",2,Must,Phase 2,US-19
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US04,User Story,Review current consents,"As an Individual, I want to review my current consents in one place and filter them, so that I know what I have agreed to.","- The list shows app, purposes, status, date and notice version
+- [FE] Purpose options with plain descriptions
+- [QA] Tests including the analytics-only case",5,Must,Sprint 1,"A-US04, B-US01, D-US03",Core user value: first half of the main lifecycle,3. Request and give consent
+EP-B,Individual Consent Experience,B-US04,User Story,14,Review current consents,"As an Individual, I want to see all my consents in one place and filter them, so that I always know what I have agreed to and with whom.","- The list shows app, purposes, status, date and notice version
 - Filters by app, purpose and status can be combined
 - The list shows the latest status after any change","- [BE] Consents-for-me endpoint with filters
 - [FE] Privacy dashboard list and filters
-- [QA] Tests for filter combinations",3,Must,Phase 1,"US-17, US-23"
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US05,User Story,Withdraw consent,"As an Individual, I want to withdraw consent for a purpose, so that processing based on it stops.","- Status becomes WITHDRAWN and a ledger entry is appended
+- [QA] Tests for filter combinations",3,Must,Sprint 1,B-US02,"Needed in order to withdraw, and shows the platform's value",3. Request and give consent
+EP-B,Individual Consent Experience,B-US05,User Story,15,Withdraw consent,"As an Individual, I want to withdraw consent as easily as I gave it, so that I can stop an app using my data whenever I change my mind.","- Status becomes WITHDRAWN and a ledger entry is appended
 - Withdrawal takes no more steps than granting
-- Withdrawing twice leaves the state unchanged and succeeds","- [BE] Withdraw endpoint (idempotent) and ledger append
+- Withdrawing twice leaves the state unchanged and succeeds","- [BE] Withdraw endpoint (idempotent) and ledger entry
 - [BE] Trigger revocation handling
-- [FE] Withdraw control in dashboard
-- [QA] Tests including repeated withdrawal",3,Must,Phase 1,US-18
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US06,User Story,View consent history and confirmation references,"As an Individual, I want to view the history of my decisions and receive a reference after each decision, so that I can see how my choices changed and show what I decided.","- History lists grant, decline and withdraw events in time order with notice version
-- Each decision shows a reference matching its ledger sequence number
-- History cannot be edited","- [BE] History endpoint
-- [BE] Return ledger sequence as reference
-- [FE] History view and confirmation message
-- [QA] Tests for reference matching",5,Should,Phase 2,"US-20, US-22"
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US07,User Story,Export consent history,"As an Individual, I want to export my consent history, so that I keep my own copy.","- A JSON or CSV file with all my records is downloaded
-- The file contains no other individual's data","- [BE] Export endpoint
-- [FE] Export button
-- [QA] Test that other users' data is absent",3,Should,Phase 2,US-21
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US08,User Story,Be prompted to review a changed notice,"As an Individual, I want to be prompted to review a changed notice, so that I can decide again with current information.","- The dashboard shows a prompt for each affected app
-- I can grant or decline under the new version
-- My earlier decision stays in history","- [BE] Flag consents needing renewal
-- [FE] Prompt banner and renewal flow
-- [QA] End-to-end test of renewal",3,Should,Phase 2,US-14
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US09,User Story,Switch interface language,"As an Individual, I want to switch the interface language, so that I can use the platform in my own language.","- A language switch is on every page
-- All text comes from i18n resource files
-- The selection persists for the session","- [FE] i18n framework and resource files for two languages
+- [FE] Withdraw control in the dashboard
+- [QA] Tests including repeated withdrawal",3,Must,Sprint 1,"B-US02, D-US03",Core user value: second half of the main lifecycle,5. Withdraw and revoke
+EP-B,Individual Consent Experience,B-US09,User Story,21,Switch the interface language,"As an Individual, I want to switch the interface to my language, so that I can read and use the platform in the language I understand.","- A language switch is on every page
+- All text comes from language files, with no hard-coded strings
+- The selection persists for the session","- [FE] Language framework and files for two languages
 - [FE] Language switch component
-- [QA] Test that no hard-coded strings remain",3,Must,Phase 1,US-47
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US10,User Story,Use consent flows with the keyboard only,"As an Individual, I want to complete consent flows using only the keyboard, so that assistive-technology users are not excluded.","- Grant, review and withdraw can all be completed by keyboard
-- Focus is visible and there are no keyboard traps","- [FE] Tab order, focus styles and keyboard handlers
-- [QA] Manual keyboard test and saved record",3,Must,Phase 1,US-48
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-US11,User Story,Use consent flows with a screen reader,"As an Individual, I want to use consent flows with a screen reader, so that I can review, grant and withdraw consent independently.","- Controls expose labels and roles that are announced correctly
+- [QA] Test that no hard-coded strings remain",3,Must,Sprint 2,B-US02,"Required by the problem statement; hard to retrofit, so text is kept in language files from the first screen","7. Accessible, bilingual use"
+EP-B,Individual Consent Experience,B-US03,User Story,24,Decline consent,"As an Individual, I want to decline a purpose and have my refusal recorded, so that an app cannot treat my silence or refusal as a yes.","- A DECLINED record with the notice version is stored
+- Verification returns deny NO_CONSENT for that purpose","- [BE] Decline endpoint and state
+- [FE] Decline control on the consent page
+- [QA] Tests for deny after decline",2,Must,Sprint 2,B-US02,Completes the grant and decline pair at low effort,3. Request and give consent
+EP-B,Individual Consent Experience,B-US10,User Story,27,Use consent flows with the keyboard only,"As an Individual, I want to complete every consent action using only the keyboard, so that I can manage my consent even if I cannot use a mouse.","- Grant, review and withdraw can all be completed by keyboard
+- Focus is visible and there are no keyboard traps
+- A manual test record is saved","- [FE] Tab order, focus styles and keyboard handling
+- [QA] Manual keyboard test and saved record",3,Must,Sprint 2,"B-US02, B-US04, B-US05",Required by the problem statement; screens are built keyboard-friendly in Sprint 1 and verified here,"7. Accessible, bilingual use"
+EP-B,Individual Consent Experience,B-US11,User Story,30,Use consent flows with a screen reader,"As an Individual, I want to use the consent pages with a screen reader, so that I can review, grant and withdraw consent independently if I cannot see the screen.","- Controls expose labels and roles that are announced correctly
 - Testing is documented with the screen reader, browser and device used","- [FE] Labels, roles and live regions
 - [QA] Screen reader test and written record
-- [FS] Add the record to the evidence folder",5,Must,Phase 2,US-49
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-V01,Validation,Withdrawal steps not greater than granting steps,"Validate that withdrawing consent takes no more steps than granting it, using a documented counting method.","- Counting method is documented
+- [FS] Add the record to the evidence folder",5,Must,Sprint 2,B-US10,Required by the problem statement; the testing record is a required deliverable,"7. Accessible, bilingual use"
+EP-B,Individual Consent Experience,B-US06,User Story,35,View history and confirmation references,"As an Individual, I want to see the history of my decisions and get a reference for each one, so that I can prove what I decided and when.","- History lists grant, decline and withdraw events in time order with notice version
+- Each decision shows a reference matching its ledger sequence number
+- History cannot be edited","- [BE] History endpoint
+- [BE] Return ledger sequence as the reference
+- [FE] History view and confirmation message
+- [QA] Tests for reference matching",5,Should,Sprint 2,B-US05,Supports the auditable-history requirement; depends on withdrawal,3. Request and give consent
+EP-B,Individual Consent Experience,B-US07,User Story,36,Export consent history,"As an Individual, I want to download a copy of my consent history, so that I keep my own record even if I stop using the platform.","- A JSON or CSV file with all my records is downloaded
+- The file contains no other individual's data","- [BE] Export endpoint
+- [FE] Export button
+- [QA] Test that other users' data is absent",3,Should,Sprint 2,B-US06,MVP requirement; nothing depends on it,3. Request and give consent
+EP-B,Individual Consent Experience,B-US08,User Story,39,Be told when a notice change needs my decision,"As an Individual, I want to be told when a notice I agreed to has changed in a way that needs my decision, so that I can decide again before the new use begins.","- The dashboard shows a prompt for each affected app
+- I can grant or decline under the new version
+- My earlier decision stays in my history","- [BE] Flag consents needing renewal
+- [FE] Prompt banner and renewal flow
+- [QA] End-to-end test of renewal",3,Should,Sprint 2,A-US07,Completes the material-change flow,3. Request and give consent
+EP-B,Individual Consent Experience,B-V01,Validation,,Withdrawal steps not greater than granting steps,"Validate that withdrawing consent takes no more steps than granting it, using a documented way of counting steps.","- The counting method is documented
 - Measured steps for withdraw are at most those for grant
-- Result recorded in the evidence folder","- [QA] Define counting method
+- The result is recorded","- [QA] Define the counting method
 - [QA] Measure both flows and record
-- [FE] Adjust the flow if withdraw is longer",,Must,Phase 2,US-50
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-V02,Validation,Export contains only the requester's data,Validate that an export never contains another individual's records.,- Automated test with two users shows disjoint exports,- [QA] Two-user export test,,Must,Phase 2,
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-C01,Constraint,Notices in plain language and no pre-selected purposes,"Constraint: consent must be freely given per purpose, with no bundled or pre-selected options.","- No purpose checkbox is selected by default
-- Each purpose has its own description",- [FE] Review of consent page by a second member,,Must,Phase 1,
-EP-B,"Individual Consent Experience (dashboard, accessibility, language)",B-C02,Constraint,Minimal personal data,Constraint: the platform minimizes the personal information it stores.,"- Only a login identifier and pseudonymous ID are stored for individuals
+- [FE] Shorten the flow if withdraw is longer",,Must,Sprint 2,,,
+EP-B,Individual Consent Experience,B-V02,Validation,,Export contains only the requester's data,Validate that an export never contains another individual's records.,- An automated test with two users shows the exports are disjoint,- [QA] Two-user export test,,Must,Sprint 2,,,
+EP-B,Individual Consent Experience,B-C01,Constraint,,"Freely given, purpose by purpose","Constraint: consent is requested separately for each purpose, with no bundled or pre-selected options.","- No purpose is selected by default
+- Each purpose has its own description",- [FE] Review of the consent page by a second member,,Must,Sprint 1,,,
+EP-B,Individual Consent Experience,B-C02,Constraint,,Minimal personal data,Constraint: the platform minimizes the personal information it stores.,"- Only a login identifier and a pseudonymous ID are stored for individuals
 - Each new stored field has a recorded justification","- [BE] Review the schema against this rule
-- [FS] Record justification in decision records",,Must,Phase 1,
-EP-C,"Consent Protocol, Verification and SDK",C-US01,User Story,Draft the consent protocol,"As an App Developer, I want to read a draft of the consent protocol, so that I understand the messages and states involved.","- Request and response formats for grant, verify and withdraw are defined
+- [FS] Record the justification in a decision record",,Must,Sprint 1,,,
+EP-C,"Consent Protocol, Verification and SDK",C-US01,User Story,5,Read the protocol draft,"As an App Developer, I want to read a clear description of the messages my app exchanges with the platform, so that I can build the integration correctly the first time.","- Request and response formats for grant, verify and withdraw are defined
 - States and permitted transitions are listed
-- Backend and frontend leads have reviewed it","- [FS] Write the protocol draft
+- The backend and frontend leads have reviewed it","- [FS] Write the protocol draft
 - [BE] Review for feasibility
-- [FE] Review for the consent page",3,Must,Phase 1,US-24
-EP-C,"Consent Protocol, Verification and SDK",C-US02,User Story,Define the consent state machine,"As an App Developer, I want to have a defined consent state machine, so that consent behaves predictably.","- States are none, granted, declined, withdrawn, expired and superseded
+- [FE] Review for the consent page",3,Must,Sprint 1,,"Fixes the contract early so backend, frontend and SDK work can proceed in parallel",4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US02,User Story,6,Clear consent states,"As an Individual, I want to have each of my consents in exactly one clear state, such as granted or withdrawn, so that there is never doubt about whether an app may use my data.","- States are none, granted, declined, withdrawn, expired and superseded
 - An illegal transition is rejected and changes nothing
 - Unit tests cover every permitted and rejected transition","- [BE] Implement the state machine
-- [QA] Transition table tests",3,Must,Phase 1,US-25
-EP-C,"Consent Protocol, Verification and SDK",C-US03,User Story,Verify consent through an authenticated API,"As an App Developer, I want to verify consent through an authenticated API, so that my application processes data only when allowed.","- POST /verify returns allow or deny with a reason code from the fixed list
+- [QA] Transition table tests",3,Must,Sprint 1,C-US01,"Critical path: verification, the ledger and withdrawal all depend on the states",4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US11,User Story,11,Send people to the consent page and receive the result,"As an App Developer, I want to send a person to the platform's consent page for specific purposes and get the result back, so that my app can collect consent without building its own screens.","- The app redirects to the consent page with its application ID and the requested purposes
+- After the decision the person returns to the app's registered address with the result
+- Unregistered return addresses are rejected","- [BE] Consent request handling and return address check
+- [FE] Consent page entry with application context and return step
+- [QA] Tests for valid and invalid requests",3,Must,Sprint 1,"A-US02, B-US02",Required by the problem statement (a reusable consent collection interface) and needed for the demonstration flow,3. Request and give consent
+EP-C,"Consent Protocol, Verification and SDK",C-US03,User Story,12,Ask whether processing is allowed,"As an App Developer, I want to ask the platform whether I may process a person's data for a purpose and get a clear answer with a reason, so that my app processes data only when allowed and can explain a refusal.","- POST /verify returns allow or deny with a reason code from the fixed list
 - Invalid or missing credentials return 401
-- Purpose or scope mismatch returns deny with the matching code
-- All errors share a format with code, message and request ID","- [BE] /verify endpoint and decision logic
+- A purpose or scope mismatch returns deny with the matching code
+- All errors share one format with code, message and request ID","- [BE] /verify endpoint and decision logic
 - [BE] Reason codes and error format
 - [DO] Deploy and expose the endpoint
-- [QA] Decision matrix tests",5,Must,Phase 1,"US-28, US-26"
-EP-C,"Consent Protocol, Verification and SDK",C-US04,User Story,"Receive signed, scoped, time-limited tokens","As an App Developer, I want to receive decisions as signed, scoped, time-limited tokens, so that a decision cannot be forged or reused for another purpose.","- Token contains decision ID, purpose, scope and expiry of at most 30 seconds
+- [QA] Decision matrix tests",5,Must,Sprint 1,"A-US02, B-US02, C-US02","Central claim 1 and the largest technical risk, so it is built early",4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US04,User Story,13,"Receive signed, short-lived decisions","As an App Developer, I want to receive each answer as a signed, short-lived proof limited to one purpose, so that nobody can forge it or reuse it for something the person did not agree to.","- The token contains decision ID, purpose, scope and an expiry of at most 30 seconds
 - A modified token fails signature verification
 - A token for purpose A is rejected for purpose B
 - The signing key is never stored in the repository","- [BE] Token creation using an established library
 - [DO] Key storage in the secret store
-- [QA] Tamper, expiry and cross-purpose tests",5,Must,Phase 1,US-29
-EP-C,"Consent Protocol, Verification and SDK",C-US05,User Story,Verify tokens offline,"As an App Developer, I want to verify a token offline with a published public key, so that I can validate decisions without an extra round trip.","- A public-key endpoint exists
-- A sample verifies a valid token and rejects an expired or modified one","- [BE] Public-key endpoint
-- [FS] Sample verification code
-- [QA] Tests with valid and invalid tokens",3,Should,Phase 2,US-30
-EP-C,"Consent Protocol, Verification and SDK",C-US06,User Story,Guard an operation with an SDK or middleware,"As an App Developer, I want to guard an operation using an SDK or middleware, so that integration takes only a few lines.","- Guarding an operation needs at most 10 lines in the documented example
-- A denied operation does not execute and the reason is returned
+- [QA] Tamper, expiry and cross-purpose tests",5,Must,Sprint 1,C-US03,Central claim 1: security risk should surface early,4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US06,User Story,25,Protect an operation with the SDK,"As an App Developer, I want to protect an operation with a few lines from a ready-made library, so that I do not have to build consent checking myself.","- Guarding an operation needs at most 10 lines in the documented example
+- A denied operation does not run and the reason is returned
 - The SDK has unit tests","- [FS] Implement the SDK or middleware
 - [FS] Write an integration example
-- [QA] SDK unit tests",5,Must,Phase 2,US-31
-EP-C,"Consent Protocol, Verification and SDK",C-US07,User Story,Cache decisions only until expiry,"As an App Developer, I want to have the SDK cache decisions only until they expire, so that performance improves without weakening revocation.","- A request within the token lifetime makes no API call
+- [QA] SDK unit tests",5,Must,Sprint 2,C-US04,Core value for developers; needs verification and tokens first,4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US07,User Story,26,Reuse answers only until they expire,"As an App Developer, I want to have the library reuse an answer only until it expires, so that my app stays fast without ignoring a withdrawal.","- A request within the token lifetime makes no API call
 - After expiry the SDK calls the API again
 - A test with a controlled clock shows the cache never outlives the token","- [FS] Cache with expiry
-- [QA] Fake-clock tests",3,Must,Phase 2,US-32
-EP-C,"Consent Protocol, Verification and SDK",C-US08,User Story,Fail closed on errors and timeouts,"As an App Developer, I want to have the SDK fail closed on errors and timeouts, so that a platform outage never causes unauthorized processing.","- When the platform is unreachable, the SDK denies after a configurable timeout
-- Retries are bounded","- [FS] Timeout and retry handling
-- [QA] Outage simulation tests",3,Should,Phase 2,US-33
-EP-C,"Consent Protocol, Verification and SDK",C-US09,User Story,Finalize the protocol document,"As an App Developer, I want to read the final protocol document with worked examples, so that I can integrate without asking the team.","- Includes sequence diagrams, sample requests and responses, error handling and versioning
-- A member outside the backend integrates the demo app using only the document","- [FS] Complete the document and diagrams
-- [QA] Run the integration trial",3,Must,Phase 2,US-27
-EP-C,"Consent Protocol, Verification and SDK",C-US10,User Story,Set a validity period for each purpose,"As an Org Privacy Admin, I want to set a validity period for each purpose, so that consent expires automatically when it should.","- Consent older than the validity period returns deny EXPIRED
-- The period is configurable in days with a documented default","- [BE] Validity setting and expiry check
+- [QA] Tests with a controlled clock",3,Must,Sprint 2,C-US06,Central claim 2: caching must never defeat revocation,4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US09,User Story,29,Read the finished protocol guide,"As an App Developer, I want to read the finished protocol guide with worked examples, so that I can integrate without asking the platform team.","- Includes sequence diagrams, sample requests and responses, error handling and versioning
+- A member outside the backend integrates the demo app using only the guide","- [FS] Complete the guide and diagrams
+- [QA] Run the integration trial",3,Must,Sprint 2,C-US01,"Required deliverable, written once the design has settled",4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US05,User Story,33,Check a decision offline,"As an App Developer, I want to check a proof myself using a published key, so that I can trust a decision without an extra call to the platform.","- A public-key endpoint exists
+- A sample verifies a valid token and rejects an expired or modified one","- [BE] Public-key endpoint
+- [FS] Sample verification code
+- [QA] Tests with valid and invalid tokens",3,Should,Sprint 2,C-US04,"Useful, but not on the critical path",4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US10,User Story,40,Set how long consent stays valid,"As an Org Privacy Admin, I want to set how long each consent stays valid, so that old consent expires on its own and is not relied on forever.","- Consent older than the validity period returns deny EXPIRED
+- The period is set in days and its default is documented","- [BE] Validity setting and expiry check
 - [FE] Validity field on the purpose screen
-- [QA] Expiry tests",5,Should,Phase 2,US-08
-EP-C,"Consent Protocol, Verification and SDK",C-V01,Validation,Tampered token rejected,Validate that any modification to a token causes signature verification to fail.,- Changing any byte of payload or signature yields rejection,- [QA] Mutation test over token fields,,Must,Phase 1,
-EP-C,"Consent Protocol, Verification and SDK",C-V02,Validation,Purpose binding of tokens,Validate that a token issued for one purpose cannot authorize a different purpose.,- Presenting a purpose-A token for purpose B results in deny,- [QA] Cross-purpose test,,Must,Phase 1,
-EP-C,"Consent Protocol, Verification and SDK",C-V03,Validation,Reason codes restricted to the fixed list,"Validate that verification responses use only NO_CONSENT, WITHDRAWN, PURPOSE_MISMATCH, SCOPE_MISMATCH, EXPIRED and SUPERSEDED.",- Schema test fails if another code appears,"- [QA] Response schema test
-- [BE] Enumerated type for codes",,Must,Phase 1,
-EP-C,"Consent Protocol, Verification and SDK",C-C01,Constraint,"Decisions signed, scoped and time-limited","Constraint from the problem statement: verification decisions must be signed, scoped and time-limited.","- Verified by C-V01, C-V02 and token expiry tests","- [BE] Implementation
-- [QA] Tests",,Must,Phase 1,
-EP-C,"Consent Protocol, Verification and SDK",C-C02,Constraint,Established cryptography only,Constraint: use established authentication protocols and cryptographic libraries; custom cryptographic primitives are not required or permitted.,"- No hand-written cryptographic primitives exist in the repository
-- Library choices recorded in decision records","- [BE] Choose and record library
-- [DO] Dependency scan in CI",,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-US01,User Story,Withdrawn consent stops working quickly,"As an Individual, I want to have withdrawn consent stop working quickly, so that my choice is respected promptly.","- After withdrawal, verification returns deny WITHDRAWN
-- With a caching SDK client, processing stops within 60 seconds
-- An automated timing test asserts this in CI","- [BE] Revocation logic and short token lifetime
-- [FS] Caching test client
-- [QA] Timing test
-- [DO] Run the timing test in CI",5,Must,Phase 1,US-35
-EP-D,Revocation and Tamper-Evident Ledger,D-US02,User Story,Notify applications of revocation by webhook,"As an App Developer, I want to be notified by webhook when consent is revoked, so that my application can stop processing immediately.","- A registered endpoint receives a signed event within 5 seconds of withdrawal
-- Failed deliveries are retried with backoff and shown in a delivery log","- [BE] Webhook registration and delivery with retry
-- [FE] Delivery log view
-- [DO] Queue or worker setup
-- [QA] Delivery and retry tests",5,Should,Phase 2,US-36
-EP-D,Revocation and Tamper-Evident Ledger,D-US03,User Story,Append consent events to a hash-chained ledger,"As an Org Privacy Admin, I want to have every consent event appended to a hash-chained ledger, so that history is tamper-evident.","- Each entry hash is SHA-256 of the previous hash and the canonical JSON of the entry
+- [QA] Expiry tests",5,Should,Sprint 2,"A-US03, C-US03",Useful policy control that extends verification,4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-US08,User Story,42,Refuse processing when the platform is unreachable,"As an App Developer, I want to have the library refuse processing when the platform cannot be reached, so that an outage never causes data use without consent.","- When the platform is unreachable, the SDK denies after a configurable timeout
+- Retries are bounded","- [FS] Timeout and retry handling
+- [QA] Outage simulation tests",3,Should,Sprint 2,C-US06,Safety behaviour with lower risk than the core flow,4. Integrate and verify
+EP-C,"Consent Protocol, Verification and SDK",C-V01,Validation,,Tampered token rejected,Validate that any change to a token makes signature verification fail.,- Changing any part of the payload or signature leads to rejection,- [QA] Test that alters each token field,,Must,Sprint 1,,,
+EP-C,"Consent Protocol, Verification and SDK",C-V02,Validation,,Purpose binding of tokens,Validate that a token issued for one purpose cannot authorize a different purpose.,- Presenting a purpose-A token for purpose B results in deny,- [QA] Cross-purpose test,,Must,Sprint 1,,,
+EP-C,"Consent Protocol, Verification and SDK",C-V03,Validation,,Reason codes restricted to the fixed list,"Validate that responses use only NO_CONSENT, WITHDRAWN, PURPOSE_MISMATCH, SCOPE_MISMATCH, EXPIRED and SUPERSEDED.",- A schema test fails if any other code appears,"- [QA] Response schema test
+- [BE] Enumerated type for reason codes",,Must,Sprint 1,,,
+EP-C,"Consent Protocol, Verification and SDK",C-C01,Constraint,,"Decisions signed, scoped and time-limited","Constraint from the problem statement: verification decisions must be signed, scoped and time-limited.","- Verified by C-V01, C-V02 and the token expiry tests","- [BE] Implementation
+- [QA] Tests",,Must,Sprint 1,,,
+EP-C,"Consent Protocol, Verification and SDK",C-C02,Constraint,,Established cryptography only,Constraint: use established authentication protocols and cryptographic libraries; custom cryptographic primitives and blockchain are not part of the project.,"- No hand-written cryptographic primitives exist in the repository
+- Library choices are recorded in decision records","- [BE] Choose and record the library
+- [DO] Dependency scan in CI",,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-US03,User Story,8,Record every decision in a log that cannot be quietly changed,"As an Org Privacy Admin, I want to have every consent decision recorded in a log that cannot be quietly changed, so that I can trust and prove what each person agreed to.","- Each entry hash is SHA-256 of the previous hash and the canonical JSON of the entry
 - Sequence numbers are contiguous
 - There is no update or delete path for ledger rows","- [BE] Ledger table and append service
 - [BE] Canonical JSON serialization
 - [DO] Database permissions preventing update and delete
-- [QA] Known-vector hash test",5,Must,Phase 1,US-37
-EP-D,Revocation and Tamper-Evident Ledger,D-US04,User Story,Verify ledger integrity on demand,"As an Org Privacy Admin, I want to verify ledger integrity on demand, so that I can detect unauthorized modification.","- GET /ledger/verify returns valid for an untouched ledger
-- After a stored entry is modified the result is invalid","- [BE] Recomputation of the chain
+- [QA] Known-vector hash test",5,Must,Sprint 1,C-US02,"Central claim 3; grant and withdraw both write to it, so it is built first",6. Audit and administer
+EP-D,Revocation and Tamper-Evident Ledger,D-US01,User Story,16,Withdrawal takes effect quickly,"As an Individual, I want to have a withdrawal take effect quickly everywhere, so that an app cannot keep using my data after I say stop.","- After withdrawal, verification returns deny WITHDRAWN
+- With a caching SDK client, processing stops within 60 seconds
+- An automated timing test asserts this in CI","- [BE] Revocation logic and short token lifetime
+- [FS] Caching test client
+- [QA] Timing test
+- [DO] Run the timing test in CI",5,Must,Sprint 1,"B-US05, C-US04",Central claim 2: the delay is bounded and needs a timing test from the first version,5. Withdraw and revoke
+EP-D,Revocation and Tamper-Evident Ledger,D-US04,User Story,17,Check that the history has not been altered,"As an Org Privacy Admin, I want to check on demand that the consent history has not been altered, so that I can show auditors our records are trustworthy.","- GET /ledger/verify returns valid for an untouched ledger
+- After a stored entry is modified, the result is invalid","- [BE] Recompute the chain
 - [FE] Verification result screen for admins
-- [QA] Tamper test",3,Must,Phase 1,US-38
-EP-D,Revocation and Tamper-Evident Ledger,D-US05,User Story,Identify the first broken entry,"As an Org Privacy Admin, I want to be told which ledger entry broke the chain, so that I can investigate where tampering occurred.",- Result includes the first invalid sequence number with expected and actual hash,"- [BE] Report the first mismatch
-- [QA] Test with tampering at several positions",2,Should,Phase 2,US-39
-EP-D,Revocation and Tamper-Evident Ledger,D-US06,User Story,Document the integrity model,"As an Org Privacy Admin, I want to read a documented integrity model, so that I understand what the ledger does and does not guarantee.","- States what is detected (modification, deletion, reordering) and what is not (a full rewrite by someone with database and key access)
-- Reviewed by the backend and test leads","- [BE] Draft the model
-- [QA] Review against the tamper tests",2,Must,Phase 2,US-40
-EP-D,Revocation and Tamper-Evident Ledger,D-V01,Validation,Revocation timing,Validate that denial occurs within 60 seconds after withdrawal for a client that caches decisions.,- Timing test passes in CI on every build,"- [QA] Write the timing test with a caching client
-- [DO] Add it to the pipeline",,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-V02,Validation,Token lifetime bound,Validate that no token has an expiry later than 30 seconds after issue.,- Test inspects issued tokens and fails if expiry exceeds 30 seconds,- [QA] Token lifetime test,,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-V03,Validation,Tamper detection,"Validate that modifying, deleting or reordering ledger rows makes verification fail.",- Each of the three modifications is detected in an automated test,- [QA] Tamper tests,,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-V04,Validation,Hash chain correctness,Validate the entry hash computation against a known test vector and validate contiguous sequence numbers.,"- Unit test passes against the vector
-- Sequence gap fails verification","- [QA] Vector test
-- [BE] Sequence check",,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-C01,Constraint,Defined maximum revocation interval,"Constraint from the problem statement: withdrawn consent becomes unusable within a defined maximum interval, including when applications cache decisions. Defined as REVOCATION_MAX_INTERVAL of 60 seconds.",- Interval is a named constant used by tests and documentation,"- [BE] Constant and configuration
-- [FS] Document in the protocol",,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-C02,Constraint,Append-only ledger,Constraint: the ledger is append-only and cryptographically linked.,- No code path or database permission allows update or delete,"- [DO] Restrict database role
-- [QA] Attempt update and delete in tests",,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-C03,Constraint,Expired or invalid permissions never authorize processing,"Constraint: expired, withdrawn or superseded consent must not authorize further processing.","- Decision matrix covers expired, withdrawn and superseded cases",- [QA] Decision matrix tests,,Must,Phase 1,
-EP-D,Revocation and Tamper-Evident Ledger,D-C04,Constraint,Documented integrity model,Constraint: mechanisms to detect unauthorized modification work under a documented integrity model.,- Document exists and is linked from the README,"- [BE] Write
-- [QA] Review",,Must,Phase 2,
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US01,User Story,Isolate organizations from each other,"As an Org Privacy Admin, I want to have my organization's data isolated from other organizations, so that no other organization can read or change it.","- Cross-organization access to any resource returns 403
+- [QA] Tamper test",3,Must,Sprint 1,D-US03,Central claim 3: the check proves the design works,6. Audit and administer
+EP-D,Revocation and Tamper-Evident Ledger,D-US06,User Story,31,Read what the log does and does not protect against,"As an Org Privacy Admin, I want to read what the log does and does not protect against, so that I do not overstate what the platform guarantees.","- States what is detected (modification, deletion, reordering) and what is not (a full rewrite by someone with database and key access)
+- Reviewed by the backend and test leads","- [BE] Draft the integrity model
+- [QA] Review against the tamper tests",2,Must,Sprint 2,D-US04,Required honesty about limits; documents the finished design,6. Audit and administer
+EP-D,Revocation and Tamper-Evident Ledger,D-US02,User Story,32,Be told immediately about a withdrawal,"As an App Developer, I want to be told right away when someone withdraws consent, so that my app can stop processing immediately.","- A registered endpoint receives a signed event within 5 seconds of withdrawal
+- Failed deliveries are retried with backoff and shown in a delivery log","- [BE] Webhook registration and delivery with retry
+- [FE] Delivery log view
+- [DO] Queue or worker setup
+- [QA] Delivery and retry tests",5,Should,Sprint 2,D-US01,Improves on waiting for expiry; not needed for the first slice,5. Withdraw and revoke
+EP-D,Revocation and Tamper-Evident Ledger,D-US05,User Story,34,See where tampering was detected,"As an Org Privacy Admin, I want to see exactly where an altered record was detected, so that I can investigate a tampering incident.",- The result includes the first invalid sequence number with the expected and actual hash,"- [BE] Report the first mismatch
+- [QA] Test with tampering at several positions",2,Should,Sprint 2,D-US04,Improves a working check at low effort,6. Audit and administer
+EP-D,Revocation and Tamper-Evident Ledger,D-V01,Validation,,Revocation timing,Validate that denial occurs within 60 seconds after withdrawal for a client that caches decisions.,- The timing test passes in CI on every build,"- [QA] Write the timing test with a caching client
+- [DO] Add it to the pipeline",,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-V02,Validation,,Token lifetime bound,Validate that no token has an expiry later than 30 seconds after it was issued.,- A test inspects issued tokens and fails if expiry exceeds 30 seconds,- [QA] Token lifetime test,,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-V03,Validation,,Tamper detection,"Validate that modifying, deleting or reordering ledger rows makes verification fail.",- Each of the three changes is detected in an automated test,- [QA] Tamper tests,,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-V04,Validation,,Hash chain correctness,Validate the entry hash against a known test vector and validate contiguous sequence numbers.,"- The unit test passes against the vector
+- A sequence gap fails verification","- [QA] Vector test
+- [BE] Sequence check",,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-C01,Constraint,,Defined maximum revocation interval,"Constraint from the problem statement: withdrawn consent becomes unusable within a defined maximum interval, including when applications cache decisions. The interval is REVOCATION_MAX_INTERVAL = 60 seconds.",- The interval is a named constant used by tests and documentation,"- [BE] Constant and configuration
+- [FS] Document it in the protocol",,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-C02,Constraint,,Append-only ledger,Constraint: the ledger is append-only and cryptographically linked.,- No code path or database permission allows update or delete,"- [DO] Restrict the database role
+- [QA] Attempt update and delete in tests",,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-C03,Constraint,,Expired or invalid permissions never authorize processing,"Constraint: expired, withdrawn or superseded consent must not authorize further processing.","- The decision matrix covers expired, withdrawn and superseded cases",- [QA] Decision matrix tests,,Must,Sprint 1,,,
+EP-D,Revocation and Tamper-Evident Ledger,D-C04,Constraint,,Documented integrity model,Constraint: mechanisms to detect unauthorized modification work under a documented integrity model.,- The document exists and is linked from the README,"- [BE] Write the document
+- [QA] Review it",,Must,Sprint 2,,,
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US01,User Story,3,Keep each organization's data separate,"As an Org Privacy Admin, I want to have my organization's data kept separate from every other organization, so that no one else can read or change my consent records.","- Cross-organization access to any resource returns 403
 - Unauthenticated access returns 401
 - Automated tests cover each resource type","- [BE] Organization scoping in every query and endpoint
 - [QA] Isolation test suite
-- [DO] Test data for two organizations",5,Must,Phase 1,US-41
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US02,User Story,Assign roles to organization members,"As an Org Privacy Admin, I want to assign roles to organization members, so that each member has only the access they need.","- Roles Admin, Editor and Viewer exist and Viewer cannot modify anything
+- [DO] Test data for two organizations",5,Must,Sprint 1,A-US01,"Hard to retrofit and every later feature inherits it, so it comes right after registration",6. Audit and administer
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US07,User Story,18,See a sample app that respects consent,"As an App Developer, I want to see a sample app that only performs an action when consent is given, so that I can see the whole idea working in a real flow.","- The operation (for example generating a wellness report) runs only after an allow decision
+- After withdrawal the same request is denied and the reason is shown","- [FS] Build the demonstration application
+- [FE] Simple interface for the operation
+- [DO] Deploy the demonstration application",3,Must,Sprint 1,"C-US03, C-US11",Proves the main lifecycle end to end,8. Demonstrate
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US08,User Story,19,Watch a scripted walkthrough of the whole lifecycle,"As a Product Owner (reviewer), I want to watch a short scripted walkthrough of the whole lifecycle, so that I can judge the product against the problem statement.","- The script runs in about 2 minutes: configure, grant, verify allow, withdraw, verify deny, check the ledger
+- It has been rehearsed at least twice on the deployed environment","- [FS] Write the script
+- [QA] Rehearse and time it
+- [DO] Keep stable demonstration data and environment",3,Must,Sprint 1,"E-US07, D-US04, D-US01",Delivers the demonstration; depends on everything else,8. Demonstrate
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US02,User Story,28,Give team members only the access they need,"As an Org Privacy Admin, I want to give team members only the access they need, so that a mistake or misuse by one person cannot affect everything.","- Roles Admin, Editor and Viewer exist and Viewer cannot modify anything
 - A role change takes effect on the next request","- [BE] Role model and permission checks
 - [FE] Member and role management screen
-- [QA] Permission tests",5,Must,Phase 2,US-42
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US03,User Story,See an audit log of administrative actions,"As an Org Privacy Admin, I want to see an audit log of administrative actions, so that actions are accountable.","- Create, update, delete and role changes record actor, action, target and time
-- The log is read-only and filterable by date","- [BE] Audit event recording
-- [FE] Audit log view
-- [QA] Tests",3,Should,Phase 2,US-43
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US04,User Story,View consent records for my applications,"As an Org Privacy Admin, I want to view consent records for my applications, so that I can answer queries about individual consents.","- Records are listed by app, purpose and status with pagination
+- [QA] Permission tests",5,Must,Sprint 2,E-US01,Required by the access-control requirement; builds on isolation,6. Audit and administer
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US04,User Story,37,Look up consent records for my applications,"As an Org Privacy Admin, I want to look up consent records for my applications, so that I can answer a person's or an auditor's question.","- Records are listed by app, purpose and status with pagination
 - Only pseudonymous identifiers are shown","- [BE] Records endpoint with pagination
 - [FE] Records table in the organization dashboard
-- [QA] Tests",3,Should,Phase 2,US-44
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US05,User Story,Export records and audit log,"As an Org Privacy Admin, I want to export consent records and the audit log as CSV, so that I can share them with auditors.","- Export respects organization isolation
-- Includes timestamp, event type and notice version","- [BE] CSV export
-- [FE] Export action
-- [QA] Isolation test for export",3,Could,Phase 2,US-45
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US06,User Story,See consent counts per purpose,"As an Org Privacy Admin, I want to see consent counts per purpose, so that I understand uptake and withdrawal trends.","- Counts of granted, declined and withdrawn per purpose are shown
-- Counts match the underlying records","- [BE] Aggregation query
-- [FE] Summary view
-- [QA] Reconciliation test",5,Could,Phase 2,US-46
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US07,User Story,See recent verification decisions,"As an App Developer, I want to view my application's recent verification decisions, so that I can debug integration problems.","- The latest 100 decisions with reason codes are listed
+- [QA] Tests",3,Should,Sprint 2,"E-US01, B-US02",MVP requirement for the organization dashboard,6. Audit and administer
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US03,User Story,38,See who changed what,"As an Org Privacy Admin, I want to see who changed what in the administration area, so that actions are accountable.","- Create, update, delete and role changes record actor, action, target and time
+- The log is read-only and filterable by date","- [BE] Audit event recording
+- [FE] Audit log view
+- [QA] Tests",3,Should,Sprint 2,E-US02,Supports accountability and needs roles first,6. Audit and administer
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US06,User Story,43,See my app's recent decisions,"As an App Developer, I want to see my app's recent decisions and the reasons for them, so that I can find out why a request was denied.","- The latest 100 decisions with reason codes are listed
 - Only my own application's decisions are visible","- [BE] Decisions endpoint
 - [FE] Decision list
-- [QA] Isolation test",3,Could,Phase 2,US-34
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US08,User Story,Demonstration application,"As an App Developer, I want to see a demonstration application perform a consent-dependent operation, so that the full effect of consent is visible in a real flow.","- The operation (for example generating a wellness report) runs only after an allow decision
-- After withdrawal the same request is denied and the reason is shown","- [FS] Build the demo application
-- [FE] Simple interface for the operation
-- [DO] Deploy the demo application",3,Must,Phase 1,US-51
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-US09,User Story,Scripted end-to-end lifecycle demonstration,"As a Product Owner (reviewer), I want to watch a scripted end-to-end lifecycle demonstration, so that I can judge the product against the problem statement.","- Script runs in about 2 minutes: configure, grant, verify allow, withdraw, verify deny, ledger verify
-- Rehearsed at least twice on the deployed environment","- [FS] Write the script
-- [QA] Rehearse and time it
-- [DO] Stable demo data and environment",3,Must,Phase 1,US-52
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-V01,Validation,Cross-organization access,Validate that every resource type rejects access from another organization.,- Each resource type returns 403 when requested by another organization,- [QA] Test per resource type,,Must,Phase 1,
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-V02,Validation,Authentication failures,Validate that unauthenticated and invalid-credential requests return 401.,- Each protected endpoint returns 401 without valid credentials,- [QA] Endpoint sweep test,,Must,Phase 1,
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-V03,Validation,End-to-end lifecycle test,"Validate the complete lifecycle automatically: grant, allow, withdraw, deny within the interval, ledger verification.",- Test passes on the deployed environment and in CI,"- [QA] Write the test
-- [DO] Run it after deployment",,Must,Phase 1,
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-C01,Constraint,Cloud deployment and CI/CD,Constraint: the product is deployed to the cloud and uses a CI/CD pipeline running unit and integration tests on every pull request.,"- Merge to main deploys automatically
+- [QA] Isolation test",3,Could,Sprint 2,C-US03,Convenience for debugging an integration,4. Integrate and verify
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-US05,User Story,44,Export records and the audit trail,"As an Org Privacy Admin, I want to export consent records and the audit trail, so that I can share evidence with auditors.","- The export respects organization isolation
+- It includes timestamp, event type and notice version","- [BE] CSV export
+- [FE] Export action
+- [QA] Isolation test for export",3,Could,Sprint 2,"E-US03, E-US04",Convenience feature that depends on records and the audit log,6. Audit and administer
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-V01,Validation,,Cross-organization access,Validate that every resource type rejects access from another organization.,- Each resource type returns 403 when requested by another organization,- [QA] One test per resource type,,Must,Sprint 1,,,
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-V02,Validation,,Authentication failures,Validate that unauthenticated and invalid-credential requests return 401.,- Each protected endpoint returns 401 without valid credentials,- [QA] Endpoint sweep test,,Must,Sprint 1,,,
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-V03,Validation,,End-to-end lifecycle test,"Validate the complete lifecycle automatically: grant, allow, withdraw, deny within the interval, ledger verification.",- The test passes on the deployed environment and in CI,"- [QA] Write the test
+- [DO] Run it after deployment",,Must,Sprint 1,,,
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-C01,Constraint,,Cloud deployment and CI/CD,Constraint: the product is deployed to the cloud and uses a CI/CD pipeline that runs unit and integration tests on every pull request.,"- Merging to main deploys automatically
 - A failing test blocks merging
 - A health endpoint returns 200","- [DO] CI pipeline
 - [DO] Cloud deployment
-- [DO] Monitoring and logging (Phase 2)
-- [QA] Coverage and performance reporting (Phase 2)",,Must,Phase 1,
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-C02,Constraint,Not a legally certified Consent Manager,Constraint: the platform is a compliance-aware engineering solution; it does not claim legal compliance or control over non-participating applications.,"- No document, interface text or presentation claims certification or legal compliance",- [FS] Review all public text against this rule,,Must,Phase 1,
-EP-E,"Privacy, Access Control, Audit and Demonstration",E-C03,Constraint,Participating applications only,Constraint: enforcement applies to applications that integrate through the protocol or SDK.,- Documentation states the limitation clearly,- [FS] State it in the README and protocol document,,Must,Phase 1,
+- [DO] Logging and monitoring (Sprint 2)
+- [QA] Coverage and performance reporting (Sprint 2)",,Must,Sprint 1,,,
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-C02,Constraint,,Positioning and SDG alignment,"Constraint: the project connects to SDG 16 (Peace, Justice and Strong Institutions), Target 16.10, through helping people understand and control consent for use of their personal data. The contribution is indirect. The platform is a compliance-aware engineering solution, not a legally certified Consent Manager, and it applies only to participating applications.","- The statement appears in the README, the board and the presentation
+- No text claims certification or legal compliance",- [FS] Review all public text against this rule,,Must,Sprint 1,,,
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-C03,Constraint,,Independently developed demonstration application,"Constraint from the problem statement: one or two demonstration applications, developed independently of the platform, show the platform in use.","- The demo app lives in its own folder with its own dependencies
+- It uses only the public API and SDK and never touches the platform database
+- It can be started and deployed without the platform source","- [FS] Separate project structure for the demo app
+- [QA] Check that no platform internals are imported",,Must,Sprint 1,,,
+EP-E,"Privacy, Access Control, Audit and Demonstration",E-C04,Constraint,,Records and identities protected,"Constraint: consent records, application credentials and individual identities are protected.","- All traffic uses HTTPS
+- Passwords are stored only as hashes made with an established algorithm
+- No personal data appears in logs","- [DO] TLS on the deployed environment
+- [BE] Password hashing
+- [QA] Log review",,Must,Sprint 1,,,
